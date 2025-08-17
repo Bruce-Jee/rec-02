@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我们的回忆 | 照片与视频收藏</title>
+
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E9446A', // 浪漫粉色作为主色调
+            secondary: '#1A1A2E', // 深色作为辅助色
+            neutral: '#F5F5F5', // 浅灰色作为中性色
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义样式 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .transition-custom {
+        transition: all 0.3s ease;
+      }
+      .hover-scale {
+        @apply hover:scale-105 transition-all duration-300;
+      }
+      .card-shadow {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      .input-focus {
+        @apply focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral min-h-screen">
+  <!-- 登录/注册模态框 -->
+  <div id="authModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+      <!-- 登录表单 -->
+      <div id="loginForm" class="auth-form">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+            <i class="fa fa-heart text-primary text-2xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-secondary">欢迎回来</h3>
+          <p class="text-gray-500">登录以查看你们的珍贵回忆</p>
+        </div>
+        
+        <form>
+          <div class="mb-4">
+            <label for="loginEmail" class="block text-gray-700 mb-2">邮箱</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-envelope text-gray-400"></i>
+              </div>
+              <input type="email" id="loginEmail" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="your@email.com" required>
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <div class="flex justify-between mb-2">
+              <label for="loginPassword" class="block text-gray-700">密码</label>
+              <a href="#" id="forgotPasswordLink" class="text-sm text-primary hover:underline">忘记密码?</a>
+            </div>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-lock text-gray-400"></i>
+              </div>
+              <input type="password" id="loginPassword" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="输入密码" required>
+              <button type="button" class="toggle-password absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                <i class="fa fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+          
+          <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg transition-colors font-medium mb-4">
+            登录
+          </button>
+          
+          <div class="text-center text-gray-500">
+            还没有账户? <a href="#" id="registerLink" class="text-primary font-medium hover:underline">立即注册</a>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 注册表单 -->
+      <div id="registerForm" class="auth-form hidden">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+            <i class="fa fa-user-plus text-primary text-2xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-secondary">创建账户</h3>
+          <p class="text-gray-500">开始记录你们的美好回忆</p>
+        </div>
+        
+        <form>
+          <div class="mb-4">
+            <label for="registerName" class="block text-gray-700 mb-2">情侣名称</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-users text-gray-400"></i>
+              </div>
+              <input type="text" id="registerName" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="例如：小明和小红" required>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <label for="registerEmail" class="block text-gray-700 mb-2">邮箱</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-envelope text-gray-400"></i>
+              </div>
+              <input type="email" id="registerEmail" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="your@email.com" required>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <label for="registerPassword" class="block text-gray-700 mb-2">设置密码</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-lock text-gray-400"></i>
+              </div>
+              <input type="password" id="registerPassword" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="至少8位，包含字母和数字" required>
+              <button type="button" class="toggle-password absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                <i class="fa fa-eye-slash"></i>
+              </button>
+            </div>
+            <div class="mt-2 text-xs text-gray-500">
+              <i class="fa fa-info-circle mr-1"></i> 密码需至少8位，包含大小写字母、数字和特殊字符
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <label for="registerConfirmPassword" class="block text-gray-700 mb-2">确认密码</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-lock text-gray-400"></i>
+              </div>
+              <input type="password" id="registerConfirmPassword" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="再次输入密码" required>
+              <button type="button" class="toggle-password absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                <i class="fa fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+          
+          <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg transition-colors font-medium mb-4">
+            注册
+          </button>
+          
+          <div class="text-center text-gray-500">
+            已有账户? <a href="#" id="loginLink" class="text-primary font-medium hover:underline">登录</a>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 忘记密码表单 -->
+      <div id="forgotPasswordForm" class="auth-form hidden">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
+            <i class="fa fa-key text-primary text-2xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-secondary">忘记密码</h3>
+          <p class="text-gray-500">我们将发送重置链接到您的邮箱</p>
+        </div>
+        
+        <form>
+          <div class="mb-6">
+            <label for="forgotEmail" class="block text-gray-700 mb-2">邮箱</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fa fa-envelope text-gray-400"></i>
+              </div>
+              <input type="email" id="forgotEmail" class="w-full pl-10 p-3 border border-gray-300 rounded-lg input-focus transition-all" placeholder="your@email.com" required>
+            </div>
+            <div class="mt-2 text-sm text-gray-500">
+              输入您注册时使用的邮箱，我们将发送密码重置链接
+            </div>
+          </div>
+          
+          <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg transition-colors font-medium mb-4">
+            发送重置链接
+          </button>
+          
+          <div class="text-center text-gray-500">
+            想起密码了? <a href="#" id="backToLoginLink" class="text-primary font-medium hover:underline">返回登录</a>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 密码重置成功提示 -->
+      <div id="resetSuccess" class="auth-form hidden text-center py-6">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-6">
+          <i class="fa fa-check text-green-500 text-3xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-secondary mb-2">重置链接已发送</h3>
+        <p class="text-gray-500 mb-6">请查收您的邮箱，点击链接重置密码</p>
+        <button id="returnToLoginBtn" class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg transition-colors font-medium">
+          返回登录
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导航栏 -->
+  <nav id="navbar" class="fixed w-full bg-white/90 backdrop-blur-sm z-50 transition-all duration-300 shadow-md">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="#" class="flex items-center space-x-2">
+        <i class="fa fa-heart text-primary text-2xl"></i>
+        <span class="text-xl font-bold text-secondary">我们的回忆</span>
+      </a>
+      
+      <!-- 桌面端导航 -->
+      <div class="hidden md:flex items-center space-x-8">
+        <a href="#gallery" class="text-secondary hover:text-primary transition-colors">相册</a>
+        <a href="#videos" class="text-secondary hover:text-primary transition-colors">视频</a>
+        <a href="#moments" class="text-secondary hover:text-primary transition-colors">时光轴</a>
+        <button id="uploadBtn" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-full transition-colors flex items-center">
+          <i class="fa fa-upload mr-2"></i>上传
+        </button>
+        <div class="relative group">
+          <button class="flex items-center space-x-1 text-secondary hover:text-primary transition-colors">
+            <img src="https://picsum.photos/id/64/100/100" alt="用户头像" class="w-8 h-8 rounded-full object-cover border-2 border-primary">
+            <span>我们的账号</span>
+            <i class="fa fa-angle-down text-xs"></i>
+          </button>
+          <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-10 hidden group-hover:block">
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-user mr-2"></i>账户设置
+            </a>
+            <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-cog mr-2"></i>隐私设置
+            </a>
+            <div class="border-t border-gray-100 my-1"></div>
+            <a href="#" id="logoutBtn" class="block px-4 py-2 text-red-500 hover:bg-gray-100 transition-colors">
+              <i class="fa fa-sign-out mr-2"></i>退出登录
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 移动端菜单按钮 -->
+      <button id="menuBtn" class="md:hidden text-secondary text-xl">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    
+    <!-- 移动端导航菜单 -->
+    <div id="mobileMenu" class="md:hidden hidden bg-white border-t">
+      <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+        <a href="#gallery" class="py-2 text-secondary hover:text-primary transition-colors">相册</a>
+        <a href="#videos" class="py-2 text-secondary hover:text-primary transition-colors">视频</a>
+        <a href="#moments" class="py-2 text-secondary hover:text-primary transition-colors">时光轴</a>
+        <button class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-full transition-colors flex items-center justify-center">
+          <i class="fa fa-upload mr-2"></i>上传
+        </button>
+        <div class="border-t border-gray-100 my-1"></div>
+        <a href="#" class="py-2 text-secondary hover:text-primary transition-colors flex items-center">
+          <i class="fa fa-user mr-2"></i>账户设置
+        </a>
+        <a href="#" id="mobileLogoutBtn" class="py-2 text-red-500 hover:bg-gray-100 transition-colors flex items-center">
+          <i class="fa fa-sign-out mr-2"></i>退出登录
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 英雄区域 -->
+  <header class="pt-24 pb-16 bg-gradient-to-b from-secondary to-secondary/90 text-white">
+    <div class="container mx-auto px-4 text-center">
+      <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-4 text-shadow">
+        记录我们的每一刻
+      </h1>
+      <p class="text-[clamp(1rem,2vw,1.25rem)] max-w-2xl mx-auto opacity-90 mb-8">
+        收藏那些珍贵的瞬间，让美好回忆永远留存
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="#gallery" class="bg-white text-secondary hover:bg-opacity-90 px-6 py-3 rounded-full font-medium transition-colors">
+          浏览相册
+        </a>
+        <a href="#uploadBtn" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-medium transition-colors">
+          上传新内容
+        </a>
+      </div>
+    </div>
+  </header>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>带背景音乐的网页</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#E9446A',
+            secondary: '#1A1A2E',
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-neutral min-h-screen">
+  <!-- 背景音乐播放器（默认隐藏，仅显示控制按钮） -->
+  <audio id="backgroundMusic" loop>
+    <!-- 替换为你的背景音乐链接，支持MP3、WAV等格式 -->
+    <source src="https://loveasremark-630953-1374481743.cos.ap-guangzhou.myqcloud.com/%E9%B9%BF%E6%99%97%20-%20%E6%A2%A6.mp3?q-sign-algorithm=sha1&q-ak=AKIDkvmOPONaRQu9pk7_8nxKAayqF8OhxWUogu2HAkfBXPhDZjLXB1AfeuZxNv_gh2_l&q-sign-time=1755432548;1755436148&q-key-time=1755432548;1755436148&q-header-list=host&q-url-param-list=&q-signature=85a0f8e7387a070b607109c5e6e6f7c9ec3694f8&x-cos-security-token=4cxeC4JcudBAg35Y1aG7PTxP74SxqMKa42775e6ebd7ee1289080f8fb07d68e79deXzJqyfOPgqdURQKC1o5yD_fEvg9wMffVaMwPEjDHxSQAANK_ysvdudVB9Ew8SdJhDC24EhY1B9a9cawaD1E9N7PoI9t-0DLYumu5ONBAuHemYMEC90gdwpLrCSkJpWYXjPU2Ea8V69fQaJL6jIOuK5CvvcRhR1MWB_Hn2b87SIzGAZ59kQD3x6rS93-vugCguA7Dp66cdtTf8dsN4af4qmcPMCQsQIM3DmawW55ILUHgFLTWPDSR-3NMYzUOtxSXVBTig0R6j7vTtPSI8h5g" type="audio/mpeg">
+    您的浏览器不支持音频播放
+  </audio>
+
+  <!-- 音乐控制按钮 -->
+  <div class="fixed bottom-6 right-6 z-40 bg-white rounded-full shadow-lg p-3 flex items-center space-x-2">
+    <button id="musicToggle" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors">
+      <i class="fa fa-music"></i>
+    </button>
+    <div id="volumeControl" class="hidden md:flex items-center bg-white rounded-full px-3 py-1 shadow">
+      <i class="fa fa-volume-up text-gray-600 mr-2"></i>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.3" 
+             class="w-24 accent-primary">
+    </div>
+  </div>
+
+  <!-- 页面内容示例 -->
+  <header class="pt-16 pb-10 bg-gradient-to-b from-secondary to-secondary/90 text-white text-center">
+    <h1 class="text-3xl md:text-4xl font-bold mb-4">我们的回忆</h1>
+    <p class="max-w-md mx-auto opacity-90">伴着音乐，重温美好时光</p>
+  </header>
+
+  <main class="container mx-auto px-4 py-8">
+    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+      <h2 class="text-xl font-semibold mb-4">关于背景音乐</h2>
+      <p class="text-gray-600">
+        点击右下角的音乐图标可以开启或关闭背景音乐。拖动滑块可调节音量大小。
+        背景音乐采用循环播放模式，不会影响网页其他功能的使用。
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // 背景音乐控制逻辑
+    document.addEventListener('DOMContentLoaded', function() {
+      const audio = document.getElementById('backgroundMusic');
+      const toggleBtn = document.getElementById('musicToggle');
+      const volumeControl = document.getElementById('volumeControl');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const icon = toggleBtn.querySelector('i');
+      
+      // 初始化音量
+      audio.volume = volumeSlider.value;
+      
+      // 点击控制按钮显示音量调节
+      toggleBtn.addEventListener('click', function() {
+        volumeControl.classList.toggle('hidden');
+        
+        // 首次点击时需要用户交互才能播放（浏览器限制）
+        if (audio.paused) {
+          audio.play().then(() => {
+            icon.classList.remove('fa-music');
+            icon.classList.add('fa-pause');
+          }).catch(err => {
+            console.log('需要用户交互才能播放音乐:', err);
+            // 提示用户手动触发播放
+            alert('请点击音乐图标开启背景音乐');
+          });
+        } else {
+          audio.pause();
+          icon.classList.remove('fa-pause');
+          icon.classList.add('fa-music');
+        }
+      });
+      
+      // 音量调节
+      volumeSlider.addEventListener('input', function() {
+        audio.volume = this.value;
+        
+        // 更新音量图标
+        const volumeIcon = volumeControl.querySelector('i');
+        if (audio.volume === 0) {
+          volumeIcon.classList.remove('fa-volume-up', 'fa-volume-down');
+          volumeIcon.classList.add('fa-volume-off');
+        } else if (audio.volume < 0.5) {
+          volumeIcon.classList.remove('fa-volume-up', 'fa-volume-off');
+          volumeIcon.classList.add('fa-volume-down');
+        } else {
+          volumeIcon.classList.remove('fa-volume-down', 'fa-volume-off');
+          volumeIcon.classList.add('fa-volume-up');
+        }
+      });
+      
+      // 音乐播放状态变化时更新图标
+      audio.addEventListener('play', function() {
+        icon.classList.remove('fa-music');
+        icon.classList.add('fa-pause');
+      });
+      
+      audio.addEventListener('pause', function() {
+        icon.classList.remove('fa-pause');
+        icon.classList.add('fa-music');
+      });
+      
+      // 页面滚动时自动隐藏音量控制
+      window.addEventListener('scroll', function() {
+        if (!volumeControl.classList.contains('hidden')) {
+          volumeControl.classList.add('hidden');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+  <!-- 主要内容 -->
+  <main class="container mx-auto px-4 py-12">
+    <!-- 照片库部分 -->
+    <section id="gallery" class="mb-16">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary">
+          <i class="fa fa-camera text-primary mr-2"></i>照片库
+        </h2>
+        <div class="flex space-x-2">
+          <button class="category-btn active bg-primary text-white px-4 py-2 rounded-full text-sm" data-category="all">全部</button>
+          <button class="category-btn bg-white text-secondary hover:bg-gray-100 px-4 py-2 rounded-full text-sm" data-category="travel">旅行</button>
+          <button class="category-btn bg-white text-secondary hover:bg-gray-100 px-4 py-2 rounded-full text-sm" data-category="daily">日常</button>
+          <button class="category-btn bg-white text-secondary hover:bg-gray-100 px-4 py-2 rounded-full text-sm" data-category="special">特殊时刻</button>
+        </div>
+      </div>
+      
+      <!-- 照片网格 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- 照片项 1 -->
+        <div class="photo-item group" data-category="special">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEFTU9QPeianS.*sQbpUnqjV7LY21EfOgZOYHiW5Y6otRNhdS5pnVYUiOpfHqZnzvnY**9Wfs4Fn5BpuWZPqc.j4!/mnull&bo=AAUABQAFAAUBByA!&rf=photolist&t=5" alt="未曾准备的相亲" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">完美邂逅</h3>
+              <p class="text-white/80 text-sm">2025年春天 · 香梅山庄</p>
+            </div>
+          </div>
+        </div>
+
+          <!-- 照片项 2 -->
+        <div class="photo-item group" data-category="special">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrENZi0w3p24kYeSEREPrOO3nrYGPMN17QNP0Wa.00MLCXalwazNa7inNXAqY2J7y0vIhqv167FJnXKae7WExRUvM!/mnull&bo=fwc4BH8HOAQBByA!&rf=photolist&t=5" alt="隔空投喂" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">一骑红尘妃子笑</h3>
+              <p class="text-white/80 text-sm">2025年夏天 · 东莞</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 照片项 3 -->
+        <div class="photo-item group" data-category="daily">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEHwAV9nXGXr.cG4veprXcDpVj7q*nEJDJ5j3GrEubPSnIL.h8mflIy0YCbxErQYmB*W1uX8XrLMEXfr09qmVoV8!/mnull&bo=ngU2BJ4FNgQBByA!&rf=photolist&t=5" alt="热恋中互换信息的照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">完美自拍</h3>
+              <p class="text-white/80 text-sm">2025年4~8月 · 江西</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 照片项 4 -->
+        <div class="photo-item group" data-category="special">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEJrmbzbVGn3v*.LlMbx*v4Ca7DEZDHyPeUWFXJQD7WoQEHlezjSU7pambsJxGPYCj2Av0TgRZWSwZP*H2RGD1L8!/mnull&bo=AAUABQAFAAUBByA!&rf=photolist&t=5" alt="精心制作的礼品" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">爱意传递</h3>
+              <p class="text-white/80 text-sm">2025年5月 · 花海</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 照片项 5 -->
+        <div class="photo-item group" data-category="travel">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEN1MzP9DWB*Ycb2g4z5Vw7Q5yNKA4RvtMo4726ex3JaCwbBYxyaNWVykvdJIGxqlsVuGQgG.4J8SkOJM5oqWRS4!/mnull&bo=*wSqBv8EqgYBByA!&rf=photolist&t=5" alt="有你的奶茶好甜" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">农校游玩</h3>
+              <p class="text-white/80 text-sm">2025年5月 · 安江</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 照片项 6 -->
+        <div class="photo-item group" data-category="daily">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEGJjDusM7MUD5aZNfrL8ejIk4WMbq6B*aKi4sc51nNefrcC62XxzPz3QuI3SYkgI6b2AfAbZw*Wwi09EqFwbIsA!/mnull&bo=AAQABgAEAAYBByA!&rf=photolist&t=5" alt="九口井之约的照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">清新淡雅</h3>
+              <p class="text-white/80 text-sm">2025年6月 · 上饶</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 照片项 7 -->
+        <div class="photo-item group" data-category="special">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEJrmbzbVGn3v*.LlMbx*v4C.YvTUEIghXm.r2uYdty7PqdExE.sIE3wGeHoN5VNNCP*MSlTRN8qD46Aih1uZ6i0!/mnull&bo=*wSqBv8EqgYBByA!&rf=photolist&t=5" alt="向全世界说爱你的照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">表白之夜</h3>
+              <p class="text-white/80 text-sm">2025年5月 · 上饶</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 照片项 8 -->
+        <div class="photo-item group" data-category="travel">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEB9*aIkTG8YMmVR1OnswuU*6R8Wt*SVoz44KFvo.QU6DfyF6EhjJpbjg6dF7XOaJTEAUTfodcBrCkfdQcUL6qfc!/mnull&bo=vgP.BL4D*gQBByA!&rf=photolist&t=5" alt="7月想你飞奔而来的照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">城市漫步</h3>
+              <p class="text-white/80 text-sm">2025年7月 · 上饶</p>
+            </div>
+          </div>
+        </div>
+
+         <!-- 照片项 9 -->
+        <div class="photo-item group" data-category="travel">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEOHmbAys2Gw0.oSFy.Nbg53zflmaU0OVbbkP*1hdJbnyVLHpk5rsWbRTGY6YZkGazM*SwSKa5MdVvWliNawEtJk!/mnull&bo=*ASmBvwEpgYBByA!&rf=photolist&t=5" alt="热恋中互换信息的照片2" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">山间</h3>
+              <p class="text-white/80 text-sm">2025年7月 · 上饶</p>
+            </div>
+          </div>
+        </div>
+
+ <!-- 照片项 10 -->
+        <div class="photo-item group" data-category="travel">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEEf17Xur0ALAdeSiIQ4AwZ9TYnWT09HOws6aSqMq0QqV5*fP3IJDJl*65S8vJPGVQsyovp6rgk0e5RIUfqwzKqw!/mnull&bo=qgb*BKoG*wQBByA!&rf=photolist&t=5" alt="热恋中互换信息的照片2" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">艺术与美</h3>
+              <p class="text-white/80 text-sm">2025年7月 · 上饶</p>
+            </div>
+          </div>
+        </div>
+
+<!-- 照片项 11 -->
+        <div class="photo-item group" data-category="travel">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEOHmbAys2Gw0.oSFy.Nbg53RYgbxwZVG5np8c581vMC4Y6CmWwuTeokymSCd10w0nW89nNTNvAVO*dcKgDbEhjE!/mnull&bo=qgb*BKoG*wQBByA!&rf=photolist&t=5" alt="热恋中互换信息的照片2" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">自然探索1</h3>
+              <p class="text-white/80 text-sm">2025年8月 · 香港</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 照片项 12 -->
+        <div class="photo-item group" data-category="special">
+          <div class="relative overflow-hidden rounded-xl card-shadow">
+            <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEB9*aIkTG8YMmVR1OnswuU.R*ha5RNfnIfyfQ.fzKwCkD50RR95kOLol636AKkiOkBP7DdCLsdFwvw2lFBuc5Qg!/mnull&bo=qgb*BKoG*wQBByA!&rf=photolist&t=5" alt="倩宇说爱我的照片" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 class="text-white font-semibold">生日礼物</h3>
+              <p class="text-white/80 text-sm">2025年8月 · 顺络电子</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 加载更多按钮 -->
+      <div class="text-center mt-10">
+        <button class="bg-white border border-secondary text-secondary hover:bg-secondary hover:text-white px-6 py-3 rounded-full transition-colors">
+          加载更多 <i class="fa fa-angle-down ml-1"></i>
+        </button>
+      </div>
+    </section>
+    
+    <!-- 视频部分 -->
+    <section id="videos" class="mb-16">
+      <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary mb-8">
+        <i class="fa fa-film text-primary mr-2"></i>视频收藏
+      </h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- 视频项 1 -->
+        <div class="video-item bg-white rounded-xl overflow-hidden card-shadow hover-scale">
+          <div class="relative">
+            <img src="https://picsum.photos/id/1024/800/450" alt="旅行视频封面" class="w-full h-48 object-cover">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <button class="w-16 h-16 bg-primary/90 hover:bg-primary text-white rounded-full flex items-center justify-center transition-colors">
+                <i class="fa fa-play text-xl"></i>
+              </button>
+            </div>
+            <span class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded">03:45</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold text-lg mb-2">上饶灵山之旅</h3>
+            <p class="text-gray-600 text-sm mb-4">记录我们在灵山的美好时光，峻岭、阳光和山风</p>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500 text-sm"><i class="fa fa-calendar-o mr-1"></i> 2025年月</span>
+              <div class="flex space-x-3">
+                <button class="text-gray-500 hover:text-primary transition-colors"><i class="fa fa-heart-o"></i></button>
+                <button class="text-gray-500 hover:text-primary transition-colors"><i class="fa fa-share-alt"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 视频项 2 -->
+        <div class="video-item bg-white rounded-xl overflow-hidden card-shadow hover-scale">
+          <div class="relative">
+            <img src="https://picsum.photos/id/325/800/450" alt="演唱会狂欢" class="w-full h-48 object-cover">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <button class="w-16 h-16 bg-primary/90 hover:bg-primary text-white rounded-full flex items-center justify-center transition-colors">
+                <i class="fa fa-play text-xl"></i>
+              </button>
+            </div>
+            <span class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-2 py-1 rounded">05:20</span>
+          </div>
+          <div class="p-5">
+            <h3 class="font-semibold text-lg mb-2">双向奔赴</h3>
+            <p class="text-gray-600 text-sm mb-4">记录下感动的瞬间</p>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500 text-sm"><i class="fa fa-calendar-o mr-1"></i> 2023年6月</span>
+              <div class="flex space-x-3">
+                <button class="text-gray-500 hover:text-primary transition-colors"><i class="fa fa-heart-o"></i></button>
+                <button class="text-gray-500 hover:text-primary transition-colors"><i class="fa fa-share-alt"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- 时光轴部分 -->
+    <section id="moments" class="mb-16">
+      <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-secondary mb-8">
+        <i class="fa fa-clock-o text-primary mr-2"></i>我们的时光轴
+      </h2>
+      
+      <div class="relative">
+        <!-- 中轴线 -->
+        <div class="absolute left-0 md:left-1/2 top-0 bottom-0 w-0.5 bg-primary/20 transform md:-translate-x-1/2"></div>
+        
+        <!-- 时间点 1 -->
+        <div class="relative mb-12">
+          <div class="flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+              <h3 class="text-xl font-semibold text-secondary mb-2">第一次约会</h3>
+              <p class="text-gray-600 mb-2">在静谧的香梅山庄，我们聊了整整一下午，仿佛认识了很久</p>
+              <span class="text-sm text-gray-500">2025年2月4日</span>
+            </div>
+            <div class="absolute left-0 md:left-1/2 w-4 h-4 rounded-full bg-primary transform md:-translate-x-1/2 z-10"></div>
+            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+              <img src=https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEFTU9QPeianS.*sQbpUnqjWCuioxLC1pAMZ.YTMrTr6PRne4H*6P7BXV88f.XpVto*3zMu4n.xLfmdhiySQBa8A!/mnull&bo=gAc4BIAHOAQBByA!&rf=photolist&t=5" alt="第一次约会的照片" class="rounded-lg shadow-md w-full max-w-xs">
+            </div>
+          </div>
+        </div>
+        
+        <!-- 时间点 2 -->
+        <div class="relative mb-12">
+          <div class="flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 md:pr-12 order-2 mt-6 md:mt-0">
+              <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrENZi0w3p24kYeSEREPrOO3lDS*Xu7Ax3FBuH8*llAbpFo7VuJUosBw.A6p5zcFOmNGsmNO5hV2Hz6u1Em3NoLV4!/mnull&bo=AAQABgAEAAYBByA!&rf=photolist&t=5" alt="第一次旅行的照片" class="rounded-lg shadow-md w-full max-w-xs">
+            </div>
+            <div class="absolute left-0 md:left-1/2 w-4 h-4 rounded-full bg-primary transform md:-translate-x-1/2 z-10"></div>
+            <div class="md:w-1/2 md:pl-12 order-1 md:text-left">
+              <h3 class="text-xl font-semibold text-secondary mb-2">第一次旅行</h3>
+              <p class="text-gray-600 mb-2">一起去了美术馆，夕阳下吹过风，烈日下爬过山，那是最美好的一周</p>
+              <span class="text-sm text-gray-500">2025年4月</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 时间点 3 -->
+        <div class="relative mb-12">
+          <div class="flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-6 md:mt-0">
+              <h3 class="text-xl font-semibold text-secondary mb-2">第一次表白</h3>
+              <p class="text-gray-600 mb-2">我们有了一定的了解，互诉衷肠，并将爱意大胆的表达</p>
+              <span class="text-sm text-gray-500">2025年5月</span>
+            </div>
+            <div class="absolute left-0 md:left-1/2 w-4 h-4 rounded-full bg-primary transform md:-translate-x-1/2 z-10"></div>
+            <div class="md:w-1/2 md:pl-12 order-1 md:order-2">
+              <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEJrmbzbVGn3v*.LlMbx*v4DMXoVDLS*DK9ZL*tqtJ8gqihEpXqD7UpPd61Fv4dv1549rYTecyt5r3FANXuP65U8!/mnull&bo=*wSqBv8EqgYBByA!&rf=photolist&t=5" alt="表白的照片" class="rounded-lg shadow-md w-full max-w-xs">
+            </div>
+          </div>
+        </div>
+        
+        <!-- 时间点 4 -->
+        <div class="relative">
+          <div class="flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 md:pr-12 order-2 mt-6 md:mt-0">
+              <img src="https://m.qpic.cn/psc?/V52Xpi6O2bfatd4SRpoF4REHPM27VHxP/TmEUgtj9EK6.7V8ajmQrEB9*aIkTG8YMmVR1OnswuU.EBxhSc*aA*MJ.uvsF*NHlR*ye2.PNQyuXScmAvRT5dupPHIG8mgTFZPtWc9*z68U!/mnull&bo=*ASmBvwEpgYBByA!&rf=photolist&t=5" alt="想你飞奔而来的照片" class="rounded-lg shadow-md w-full max-w-xs">
+            </div>
+            <div class="absolute left-0 md:left-1/2 w-4 h-4 rounded-full bg-primary transform md:-translate-x-1/2 z-10"></div>
+            <div class="md:w-1/2 md:pl-12 order-1 md:text-left">
+              <h3 class="text-xl font-semibold text-secondary mb-2">7月之约</h3>
+              <p class="text-gray-600 mb-2">我跨城拿着对你的爱，亲手送到你手里，一起度过了完美的周末，未来还有更多的日子要一起走</p>
+              <span class="text-sm text-gray-500">2025年7月19日</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <!-- 上传模态框 -->
+  <div id="uploadModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-secondary">上传新内容</h3>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+  
+  <!-- 查看照片模态框 -->
+  <div id="photoModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+    <button id="closePhotoModal" class="absolute top-4 right-4 text-white text-2xl hover:text-gray-300">
+      <i class="fa fa-times"></i>
+    </button>
+    <div class="max-w-4xl w-full">
+      <img id="modalImage" src="" alt="大图预览" class="max-h-[80vh] mx-auto">
+      <div class="text-white mt-4 text-center">
+        <h3 id="modalTitle" class="text-xl font-semibold"></h3>
+        <p id="modalDate" class="text-gray-300"></p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 页脚 -->
+  <footer class="bg-secondary text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center">
+        <div class="mb-6 md:mb-0">
+          <div class="flex items-center space-x-2 mb-4">
+            <i class="fa fa-heart text-primary text-2xl"></i>
+            <span class="text-xl font-bold">我们的回忆</span>
+          </div>
+          <p class="text-gray-400 max-w-md">记录生活中的每一个美好瞬间，让珍贵的回忆永远留存</p>
+        </div>
+        
+        <div class="flex flex-col items-center md:items-end">
+          <div class="flex space-x-4 mb-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-download"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-share-alt"></i>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-primary transition-colors">
+              <i class="fa fa-cog"></i>
+            </a>
+          </div>
+          <p class="text-gray-400 text-sm">© 2025 我们的回忆. 保留所有权利.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // 页面加载时检查登录状态，这里默认显示登录模态框
+    document.addEventListener('DOMContentLoaded', function() {
+      // 在实际应用中，这里应该检查用户是否已登录
+      // 为了演示，我们默认显示登录模态框
+      setTimeout(() => {
+        document.getElementById('authModal').classList.remove('hidden');
+      }, 500);
+    });
+    
+    // 登录/注册表单切换
+    document.getElementById('registerLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+    });
+    
+    document.getElementById('loginLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    });
+    
+    document.getElementById('forgotPasswordLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('forgotPasswordForm').classList.remove('hidden');
+    });
+    
+    document.getElementById('backToLoginLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('forgotPasswordForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    });
+    
+    document.getElementById('returnToLoginBtn').addEventListener('click', function() {
+      document.getElementById('resetSuccess').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    });
+    
+    // 处理忘记密码表单提交
+    document.querySelector('#forgotPasswordForm form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      // 在实际应用中，这里应该发送密码重置请求到服务器
+      document.getElementById('forgotPasswordForm').classList.add('hidden');
+      document.getElementById('resetSuccess').classList.remove('hidden');
+    });
+    
+    // 处理登录表单提交
+    document.querySelector('#loginForm form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      // 在实际应用中，这里应该发送登录请求到服务器
+      // 并验证用户名和密码
+      document.getElementById('authModal').classList.add('hidden');
+      
+      // 显示登录成功的提示
+      showNotification('登录成功，欢迎回来！');
+    });
+    
+    // 处理注册表单提交
+    document.querySelector('#registerForm form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      // 在实际应用中，这里应该发送注册请求到服务器
+      // 并验证表单数据
+      
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+      
+      // 简单的密码验证
+      if (password !== confirmPassword) {
+        showNotification('两次输入的密码不一致', 'error');
+        return;
+      }
+      
+      if (password.length < 8) {
+        showNotification('密码长度不能少于8位', 'error');
+        return;
+      }
+      
+      // 注册成功后切换到登录表单
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      showNotification('注册成功，请登录！');
+    });
+    
+    // 密码显示/隐藏切换
+    document.querySelectorAll('.toggle-password').forEach(button => {
+      button.addEventListener('click', function() {
+        const icon = this.querySelector('i');
+        const input = this.parentElement.querySelector('input');
+        
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.classList.remove('fa-eye-slash');
+          icon.classList.add('fa-eye');
+        } else {
+          input.type = 'password';
+          icon.classList.remove('fa-eye');
+          icon.classList.add('fa-eye-slash');
+        }
+      });
+    });
+    
+    // 退出登录功能
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      // 在实际应用中，这里应该发送退出登录请求到服务器
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('forgotPasswordForm').classList.add('hidden');
+      document.getElementById('resetSuccess').classList.add('hidden');
+      
+      showNotification('已成功退出登录');
+    });
+    
+    document.getElementById('mobileLogoutBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      // 移动端退出登录
+      document.getElementById('mobileMenu').classList.add('hidden');
+      const icon = document.getElementById('menuBtn').querySelector('i');
+      icon.classList.remove('fa-times');
+      icon.classList.add('fa-bars');
+      
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('forgotPasswordForm').classList.add('hidden');
+      document.getElementById('resetSuccess').classList.add('hidden');
+      
+      showNotification('已成功退出登录');
+    });
+    
+    // 导航栏滚动效果
+    window.addEventListener('scroll', function() {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('py-2', 'shadow-lg');
+        navbar.classList.remove('py-3', 'shadow-md');
+      } else {
+        navbar.classList.add('py-3', 'shadow-md');
+        navbar.classList.remove('py-2', 'shadow-lg');
+      }
+    });
+    
+    // 移动端菜单切换
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    
+    menuBtn.addEventListener('click', function() {
+      mobileMenu.classList.toggle('hidden');
+      const icon = menuBtn.querySelector('i');
+      if (mobileMenu.classList.contains('hidden')) {
+        icon.classList.remove('fa-times');
+        icon.classList.add('fa-bars');
+      } else {
+        icon.classList.remove('fa-bars');
+        icon.classList.add('fa-times');
+      }
+    });
+    
+    // 照片分类筛选
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    const photoItems = document.querySelectorAll('.photo-item');
+    
+    categoryBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        // 移除所有按钮的活跃状态
+        categoryBtns.forEach(b => {
+          b.classList.remove('active', 'bg-primary', 'text-white');
+          b.classList.add('bg-white', 'text-secondary', 'hover:bg-gray-100');
+        });
+        
+        // 添加当前按钮的活跃状态
+        this.classList.add('active', 'bg-primary', 'text-white');
+        this.classList.remove('bg-white', 'text-secondary', 'hover:bg-gray-100');
+        
+        const category = this.getAttribute('data-category');
+        
+        // 筛选照片
+        photoItems.forEach(item => {
+          if (category === 'all' || item.getAttribute('data-category') === category) {
+            item.style.display = 'block';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+    
+    // 上传模态框
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadModal = document.getElementById('uploadModal');
+    const closeModal = document.getElementById('closeModal');
+    const fileDropArea = uploadModal.querySelector('.border-dashed');
+    const fileInput = document.getElementById('fileInput');
+    
+    uploadBtn.addEventListener('click', function() {
+      uploadModal.classList.remove('hidden');
+    });
+    
+    closeModal.addEventListener('click', function() {
+      uploadModal.classList.add('hidden');
+    });
+    
+    // 文件上传区域点击触发文件选择
+    fileDropArea.addEventListener('click', function() {
+      fileInput.click();
+    });
+    
+    // 阻止默认拖放行为
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      fileDropArea.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    // 高亮拖放区域
+    ['dragenter', 'dragover'].forEach(eventName => {
+      fileDropArea.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      fileDropArea.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+      fileDropArea.classList.add('border-primary');
+    }
+    
+    function unhighlight() {
+      fileDropArea.classList.remove('border-primary');
+    }
+    
+    // 处理文件上传
+    fileInput.addEventListener('change', handleFiles, false);
+    
+    function handleFiles() {
+      const files = this.files;
+      // 这里可以添加文件处理逻辑
+      console.log('选中的文件:', files);
+    }
+    
+    // 照片查看模态框
+    const photoModal = document.getElementById('photoModal');
+    const modalImage = document.getElementById('modalImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDate = document.getElementById('modalDate');
+    const closePhotoModal = document.getElementById('closePhotoModal');
+    
+    photoItems.forEach(item => {
+      item.addEventListener('click', function() {
+        const img = this.querySelector('img');
+        const title = this.querySelector('h3').textContent;
+        const date = this.querySelector('p').textContent;
+        
+        modalImage.src = img.src;
+        modalImage.alt = img.alt;
+        modalTitle.textContent = title;
+        modalDate.textContent = date;
+        
+        photoModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden'; // 防止背景滚动
+      });
+    });
+    
+    closePhotoModal.addEventListener('click', function() {
+      photoModal.classList.add('hidden');
+      document.body.style.overflow = ''; // 恢复背景滚动
+    });
+    
+    // 点击模态框背景关闭
+    photoModal.addEventListener('click', function(e) {
+      if (e.target === photoModal) {
+        photoModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    });
+    
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+          targetElement.scrollIntoView({
+            behavior: 'smooth'
+          });
+          
+          // 如果是移动端，点击后关闭菜单
+          if (!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            const icon = menuBtn.querySelector('i');
+            icon.classList.remove('fa-times');
+            icon.classList.add('fa-bars');
+          }
+        }
+      });
+    });
+    
+    // 显示通知消息
+    function showNotification(message, type = 'success') {
+      // 创建通知元素
+      const notification = document.createElement('div');
+      notification.className = `fixed top-20 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-x-full`;
+      
+      // 根据类型设置样式
+      if (type === 'success') {
+        notification.classList.add('bg-green-500', 'text-white');
+        notification.innerHTML = `<i class="fa fa-check-circle mr-2"></i>${message}`;
+      } else if (type === 'error') {
+        notification.classList.add('bg-red-500', 'text-white');
+        notification.innerHTML = `<i class="fa fa-exclamation-circle mr-2"></i>${message}`;
+      }
+      
+      // 添加到页面
+      document.body.appendChild(notification);
+      
+      // 显示通知
+      setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+        notification.classList.add('translate-x-0');
+      }, 100);
+      
+      // 3秒后隐藏通知
+      setTimeout(() => {
+        notification.classList.remove('translate-x-0');
+        notification.classList.add('translate-x-full');
+        
+        // 完全隐藏后移除元素
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
